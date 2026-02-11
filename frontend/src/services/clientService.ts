@@ -28,3 +28,7 @@ export async function updateClient(id: string, payload: Partial<ClientPayload>) 
   const response = await api.put<Client>(`/clients/${id}`, payload);
   return response.data;
 }
+
+export async function deleteClient(id: string) {
+  await api.delete(`/clients/${id}`);
+}

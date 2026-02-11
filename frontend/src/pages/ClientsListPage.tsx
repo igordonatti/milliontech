@@ -17,10 +17,11 @@ import {
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import DeleteIcon from "@mui/icons-material/Delete";
 import { useNavigate } from "react-router-dom";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { listClients } from "../services/clientService";
+import { deleteClient, listClients } from "../services/clientService";
 import type { Client } from "../types/client";
 
 export function ClientsListPage() {
@@ -28,6 +29,7 @@ export function ClientsListPage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const loadData = async () => {
     setError("");
@@ -65,6 +67,22 @@ export function ClientsListPage() {
     });
 
     doc.save("clientes.pdf");
+  };
+
+  const handleDelete = async (id: string) => {
+    const confirmed = window.confirm("Deseja realmente excluir este cliente?");
+    if (!confirmed) return;
+
+    setDeletingId(id);
+    setError("");
+    try {
+      await deleteClient(id);
+      await loadData();
+    } catch {
+      setError("Nao foi possivel excluir o cliente.");
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -128,6 +146,15 @@ export function ClientsListPage() {
                       onClick={() => navigate(`/clients/${client.id}/edit`)}
                     >
                       Editar
+                    </Button>
+                    <Button
+                      size="small"
+                      color="error"
+                      startIcon={<DeleteIcon />}
+                      onClick={() => void handleDelete(client.id)}
+                      disabled={deletingId === client.id}
+                    >
+                      Excluir
                     </Button>
                   </TableCell>
                 </TableRow>
